@@ -1,0 +1,94 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+/// <summary>
+/// Walks the hero through the 3D tunnel, seen through his eyes.
+/// W and S go where he faces and A and D go sideways. Gravity keeps him on the floor.
+/// The movement goes through a CharacterController, so walls stop him and he slides along them.
+/// </summary>
+[RequireComponent(typeof(CharacterController))]
+public class FirstPersonMovement : MonoBehaviour
+{
+    // A small push down while standing on the floor keeps the controller touching it, so IsGrounded stays true.
+    private const float StickToFloorSpeed = -1f;
+
+    // Slower than this, in meters per second, the hero counts as standing.
+    private const float MinSpeedToWalk = 0.1f;
+
+    [Tooltip("Walking speed, in meters per second. The hero is weak, so he is slow")]
+    [SerializeField] private float walkSpeed = 2.6f;
+
+    [Tooltip("How fast falling speeds up, in meters per second every second")]
+    [SerializeField] private float gravity = 9.81f;
+
+    [Tooltip("The movement direction. WASD, arrows and the left gamepad stick by default")]
+    [SerializeField]
+    private InputAction moveAction = new InputAction(type: InputActionType.Value, expectedControlType: nameof(Vector2));
+
+    private CharacterController controller;
+    private float fallSpeed;
+
+    /// <summary>True while the hero really moves across the floor. The step sounds read it.</summary>
+    public bool IsWalking => enabled && new Vector2(controller.velocity.x, controller.velocity.z).magnitude > MinSpeedToWalk;
+
+    private void Awake()
+    {
+        controller = GetComponent<CharacterController>();
+        AddDefaultKeys();
+    }
+
+    // Unity runs this in the editor when the component is added or changed, so the keys show in the Inspector.
+    private void OnValidate()
+    {
+        AddDefaultKeys();
+    }
+
+    private void AddDefaultKeys()
+    {
+        if (moveAction.bindings.Count == 0)
+        {
+            moveAction.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/w")
+                .With("Down", "<Keyboard>/s")
+                .With("Left", "<Keyboard>/a")
+                .With("Right", "<Keyboard>/d");
+            moveAction.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/upArrow")
+                .With("Down", "<Keyboard>/downArrow")
+                .With("Left", "<Keyboard>/leftArrow")
+                .With("Right", "<Keyboard>/rightArrow");
+            moveAction.AddBinding("<Gamepad>/leftStick");
+        }
+    }
+
+    // An InputAction reads nothing until it is enabled.
+    private void OnEnable()
+    {
+        moveAction.Enable();
+    }
+
+    private void OnDisable()
+    {
+        moveAction.Disable();
+    }
+
+    private void Update()
+    {
+        Vector2 input = Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>(), 1f);
+
+        // The input is in the hero's own directions: Y is forward and X is to his right.
+        Vector3 walk = (transform.forward * input.y + transform.right * input.x) * walkSpeed;
+
+        if (controller.isGrounded)
+        {
+            fallSpeed = StickToFloorSpeed;
+        }
+        else
+        {
+            fallSpeed -= gravity * Time.deltaTime;
+        }
+
+        // Move wants the distance for this frame. It stops at walls by itself.
+        controller.Move((walk + Vector3.up * fallSpeed) * Time.deltaTime);
+    }
+}

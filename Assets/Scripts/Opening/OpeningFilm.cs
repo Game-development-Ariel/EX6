@@ -1,0 +1,81 @@
+using System;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+/// <summary>
+/// Plays the opening film: it walks along the timeline and tells the screen and the sound when a new part starts.
+/// The player only watches. The first time the film can't be skipped, and from the second time a key skips it.
+/// When it ends it raises OpeningFinished, and the hero opens his eyes.
+/// </summary>
+public class OpeningFilm : MonoBehaviour
+{
+    // The key in PlayerPrefs that remembers the film was already watched to its end on this computer.
+    private const string WatchedKey = "OpeningWatched";
+
+    [SerializeField] private OpeningTimeline timeline;
+    [SerializeField] private GameEvent openingFinished;
+
+    [Tooltip("Skips the film, from the second viewing. Enter or Space by default")]
+    [SerializeField] private InputAction skipAction = new InputAction(type: InputActionType.Button);
+
+    private int beatIndex = -1;
+    private bool isOver;
+
+    /// <summary>Seconds since the film started.</summary>
+    public float Second { get; private set; }
+
+    /// <summary>True when the player already watched the film once, so the skip key works and the hint for it is shown.</summary>
+    public bool CanSkip => PlayerPrefs.GetInt(WatchedKey, 0) == 1;
+
+    /// <summary>Raised when a new part of the film starts.</summary>
+    public event Action<OpeningBeat> BeatStarted;
+
+    private void Awake()
+    {
+        if (skipAction.bindings.Count == 0)
+        {
+            skipAction.AddBinding("<Keyboard>/enter");
+            skipAction.AddBinding("<Keyboard>/space");
+            skipAction.AddBinding("<Gamepad>/start");
+        }
+    }
+
+    private void OnEnable()
+    {
+        skipAction.Enable();
+    }
+
+    private void OnDisable()
+    {
+        skipAction.Disable();
+    }
+
+    private void Update()
+    {
+        if (isOver)
+        {
+            return;
+        }
+
+        Second += Time.deltaTime;
+        if (Second >= timeline.totalSeconds || (CanSkip && skipAction.WasPressedThisFrame()))
+        {
+            Finish();
+            return;
+        }
+
+        int index = timeline.BeatIndexAt(Second);
+        if (index != beatIndex)
+        {
+            beatIndex = index;
+            BeatStarted?.Invoke(timeline.beats[index]);
+        }
+    }
+
+    private void Finish()
+    {
+        isOver = true;
+        PlayerPrefs.SetInt(WatchedKey, 1);
+        openingFinished.Raise();
+    }
+}

@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d2df8d531c26fe46af0ec56dae46c3a, type: 3}
+  m_Name: OpeningTimeline
+  m_EditorClassIdentifier: LightInTheTunnel::OpeningTimeline
+  beats:
+  - name: Headphones
+    startSecond: 0
+    caption: Play with headphones, in the dark.
+    background: {r: 0, g: 0, b: 0, a: 1}
+    partyLights: 0
+    shake: 0
+    musicVolume: 0
+    loopingSound: {fileID: 0}
+  - name: The party
+    startSecond: 3
+    caption: 
+    background: {r: 0.05, g: 0.03, b: 0.12, a: 1}
+    partyLights: 0.7
+    shake: 0
+    musicVolume: 0.8
+    loopingSound: {fileID: 0}
+  - name: Sunrise
+    startSecond: 15
+    caption: 
+    background: {r: 0.45, g: 0.25, b: 0.2, a: 1}
+    partyLights: 1
+    shake: 0
+    musicVolume: 1
+    loopingSound: {fileID: 0}
+  - name: Everything stops
+    startSecond: 18
+    caption: 
+    background: {r: 0.45, g: 0.25, b: 0.2, a: 1}
+    partyLights: 1
+    shake: 0
+    musicVolume: 0
+    loopingSound: {fileID: 0}
+  - name: The attack
+    startSecond: 19
+    caption: 
+    background: {r: 0.12, g: 0.1, b: 0.1, a: 1}
+    partyLights: 0.35
+    shake: 0.7
+    musicVolume: 0
+    loopingSound: {fileID: 8300000, guid: 443e99dbb06d41947ab89667c1da08a2, type: 3}
+  - name: He falls
+    startSecond: 30
+    caption: 
+    background: {r: 0, g: 0, b: 0, a: 1}
+    partyLights: 0.1
+    shake: 0.3
+    musicVolume: 0
+    loopingSound: {fileID: 8300000, guid: 17cbd7b9aa4c40e41a1492dc220bbc78, type: 3}
+  - name: Taken
+    startSecond: 40
+    caption: 
+    background: {r: 0, g: 0, b: 0, a: 1}
+    partyLights: 0
+    shake: 1
+    musicVolume: 0
+    loopingSound: {fileID: 8300000, guid: 17cbd7b9aa4c40e41a1492dc220bbc78, type: 3}
+  - name: Black
+    startSecond: 45
+    caption: 
+    background: {r: 0, g: 0, b: 0, a: 1}
+    partyLights: 0
+    shake: 0
+    musicVolume: 0
+    loopingSound: {fileID: 8300000, guid: 17cbd7b9aa4c40e41a1492dc220bbc78, type: 3}
+  - name: The date
+    startSecond: 50
+    caption: The seventh of October.
+    background: {r: 0, g: 0, b: 0, a: 1}
+    partyLights: 0
+    shake: 0
+    musicVolume: 0
+    loopingSound: {fileID: 0}
+  totalSeconds: 55
