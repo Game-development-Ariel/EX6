@@ -96,7 +96,7 @@
 | [OpeningScreen](Assets/Scripts/UI/OpeningScreen.cs) | הכיתוב, השוליים הכהים ורמז הדילוג |
 | [OpeningAudio](Assets/Scripts/Audio/OpeningAudio.cs) | המוזיקה של המסיבה והצליל של כל חלק |
 | [RocketAlarm](Assets/Scripts/Audio/RocketAlarm.cs) | האזעקה ו"צבע אדום" בזמן ההתקפה: נשמעים לפי כמות הרקטות, הסירנה חלשה ברקע והקול בולט מעליה |
-| [EyesOpening](Assets/Scripts/UI/EyesOpening.cs) | העיניים שנפתחות. בסוף מורם EyesOpen, והימים הקפואים מתחילים. גם המסך השחור של היתפסות ושל סוף השלב |
+| [EyesOpening](Assets/Scripts/UI/EyesOpening.cs) | העיניים שנפתחות. בסוף מורם EyesOpen, והימים הקפואים מתחילים. גם המסך השחור של היתפסות ושל סוף השלב. אחרי היתפסות העיניים נשארות סגורות כל זמן שנשמעות המכות, ואז מורם HeroRecovered |
 
 ### שלב הלימוד
 
@@ -122,7 +122,7 @@
 | [TurnMeter](Assets/Scripts/Player/TurnMeter.cs) | סופר כמה מעלות הגיבור הסתובב (לצעד הראשון) |
 | [Hope](Assets/Scripts/Player/Hope.cs), [HopeLight](Assets/Scripts/Player/HopeLight.cs) | התקווה (עם רצפה), והאור סביב הגיבור שגדל איתה |
 | [BottleCarrier](Assets/Scripts/Player/BottleCarrier.cs), [HeldBottle](Assets/Scripts/Player/HeldBottle.cs) | האם הגיבור נושא את הבקבוק, והבקבוק שנראה ביד |
-| [PlayerFreeze](Assets/Scripts/Player/PlayerFreeze.cs), [PlayerRespawn](Assets/Scripts/Player/PlayerRespawn.cs) | אין שליטה בזמן הסרט ואחרי סוף השלב, והחזרה לתא אחרי היתפסות |
+| [PlayerFreeze](Assets/Scripts/Player/PlayerFreeze.cs), [PlayerRespawn](Assets/Scripts/Player/PlayerRespawn.cs) | אין שליטה בזמן הסרט, בזמן שהעיניים סגורות אחרי היתפסות ואחרי סוף השלב, והחזרה לתא אחרי היתפסות |
 | [SlowZone](Assets/Scripts/Level/SlowZone.cs) | ההריסות במסדרון שקרס: בתוכן הגיבור הולך בחצי מהירות |
 
 ### השומר והסכנה
@@ -132,7 +132,7 @@
 | [GuardWalk](Assets/Scripts/Guard/GuardWalk.cs) | השומר הולך בין נקודות המסלול, ועומד בכל נקודה כמה שניות שהמסלול קובע. הוא מתחיל ללכת רק כשסרט הפתיחה נגמר, כדי שהצעדים שלו לא יישמעו בזמן הסרט |
 | [CameraSweep](Assets/Scripts/Guard/CameraSweep.cs) | מצלמת אבטחה מסתובבת מצד לצד בגל סינוס ([החשבון](Assets/Scripts/Guard/CameraSweep.cs#L44)). כל מצלמה מתחילה בנקודה אחרת בסיבוב, בצעדים של יחס הזהב ([ההפרש](Assets/Scripts/Guard/CameraSweep.cs#L54)), כדי שהמצלמות לא יסתובבו יחד. העיניים שלה הן GuardVision רגיל, כי גם אצלה **אור הוא להיראות** |
 | [GuardBody](Assets/Scripts/Guard/GuardBody.cs) | הרגליים והיד מתנדנדות לפי המרחק שהוא באמת עבר, כך שהרגליים לא מחליקות |
-| [GuardVision](Assets/Scripts/Guard/GuardVision.cs) | רואה רק את מה שבתוך אור הפנס (מרחק, זווית, ו-Linecast שבודק שאין קיר באמצע), וממלא את החשיפה |
+| [GuardVision](Assets/Scripts/Guard/GuardVision.cs) | רואה רק את מה שבתוך אור הפנס (מרחק, זווית, ו-Linecast שבודק שאין קיר באמצע), וממלא את החשיפה. מחפש את כל הגוף: ראש, חזה וברכיים, ומספיק שאחד מהם באור ([הבדיקה](Assets/Scripts/Guard/GuardVision.cs#L90)). רואה רק עד 70% מטווח האור, כי הקצה של האור חלש מכדי לראות בו מישהו |
 | [GuardSight](Assets/Scripts/Guard/GuardSight.cs) | החשבון של העיניים, בלי אובייקטים של יוניטי כדי שאפשר לבדוק אותו: האם מקום בתוך החרוט של הפנס, ואיך החשיפה מתמלאת ומתרוקנת |
 | [DangerMeter](Assets/Scripts/Game/DangerMeter.cs) | הסכנה כרגע, מ-0 עד 1: החשיפה הגבוהה ביותר מכל השומרים והמצלמות |
 | [DangerVignette](Assets/Scripts/UI/DangerVignette.cs), [Heartbeat](Assets/Scripts/Audio/Heartbeat.cs) | שולי המסך מתכהים והדופק מתגבר לפי הסכנה |
@@ -207,6 +207,8 @@ flowchart LR
     PlayerCaught ==> PlayerRespawn
     PlayerCaught ==> BottleCarrier
     PlayerCaught ==> EyesOpening
+    PlayerCaught ==> PlayerFreeze
+    EyesOpening ==> HeroRecovered([HeroRecovered]) ==> PlayerFreeze
     BottleCarrier ==> BottlePicked([BottlePicked]) ==> EventStep
     BottleCarrier ==> BottleDelivered([BottleDelivered]) ==> TutorialRound
     TutorialRound ==> LevelWon([LevelWon])
@@ -291,7 +293,7 @@ flowchart LR
 | [LevelLayoutTests](Assets/Tests/EditMode/LevelLayoutTests.cs) | קריאת המפה: קירות (גם מצלמה על קיר), דלתות, אדמה שלא נחפרה, איפה הגיבור מתחיל, תווים לא מוכרים ושורות באורך שונה, מעברים צרים, התא, מרחק בצעדים והליכה בקו ישר |
 | [FrozenDaysPlanTests](Assets/Tests/EditMode/FrozenDaysPlanTests.cs) | סך השינוי בתקווה בימים הקפואים, כדי שמי שמדלג יגיע לאותה תקווה (30) |
 | [OpeningLookTests](Assets/Tests/EditMode/OpeningLookTests.cs) | המראה של הסרט מתקרב ליעד בלי לעבור אותו, לשני הכיוונים |
-| [GuardSightTests](Assets/Tests/EditMode/GuardSightTests.cs) | מה בתוך החרוט של הפנס (קרוב, רחוק מדי, בצד, מאחור), והחשיפה: מתמלאת מהר יותר מקרוב, מתרוקנת, ונשארת בין 0 ל-1 |
+| [GuardSightTests](Assets/Tests/EditMode/GuardSightTests.cs) | מה בתוך החרוט של הפנס (קרוב, רחוק מדי, בצד, מאחור), ולמה בודקים את כל הגוף (הראש יכול להיות מעל החרוט כשהחזה בתוכו), והחשיפה: מתמלאת מהר יותר מקרוב, מתרוקנת, ונשארת בין 0 ל-1 |
 | [ScreenEdgeTests](Assets/Tests/EditMode/ScreenEdgeTests.cs) | הסמן: נשאר על היעד כשהוא בשדה הראייה, נדחף לשוליים כשהוא בצד או מאחור, והחץ פונה לכיוון הנכון |
 | [WavesTests](Assets/Tests/EditMode/WavesTests.cs) | קצב המוזיקה, גלי הסינוס, הפיזור על רשימה, הרעש, והמעבר על רשימה שחוזרת (כולל רשימה ריקה) |
 | [GuardRouteTests](Assets/Tests/EditMode/GuardRouteTests.cs) | מסלול סביב טבעת תקין, קטע דרך סלע או באלכסון הוא בעיה (גם הקטע שחוזר להתחלה), ואילו משבצות השומר דורך עליהן |
@@ -321,5 +323,9 @@ flowchart LR
 הסצנות נבנות מקוד. אחרי שינוי במפה, בנכס של רמה או בכלי העורך מריצים `Tools > Tunnel > Build All Scenes` (או רק `Build Tutorial Scene` / `Build Level Scenes`). את הטקסטורות ואת ציורי הסרט צובעים מחדש ב-`Tools > Tunnel > Paint Textures` וב-`Tools > Tunnel > Paint Opening Pictures`.
 
 **בדפדפן:** לכל הפלטפורמות יש נכס רינדור אחד (`Assets/Settings/Mobile_RPAsset`), עם צללים לאורות נקודתיים. בלי זה כל המשטחים המוארים יוצאים שחורים ב-WebGL, אז לא לכבות שם את Additional Lights > Cast Shadows. בנייה לדפדפן: `Tools > Tunnel > Build WebGL` (יוצאת לתיקייה `../ex6-webgl-build`, מחוץ למאגר).
+
+## קרדיטים
+
+צליל המכות כשנתפסים (`Beating.wav`) נבנה משני צלילים חינמיים של [Mixkit](https://mixkit.co/free-sound-effects/punch/), ברישיון Mixkit (בלי חובת קרדיט): "Strong punches to the body" ו-"Body cutting impact".
 
 </div>
